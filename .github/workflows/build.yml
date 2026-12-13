@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -23,3 +25,8 @@ jobs:
         run: cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with: { name: Sumo-apk, path: android/app/build/outputs/apk/release/*.apk }
+      - name: Release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp android/app/build/outputs/apk/release/*.apk Sumo.apk
+          gh release create "v1.0.${{ github.run_number }}" Sumo.apk --title "Sumo 1.0.${{ github.run_number }}" --notes "Android build of Sumo. Install: allow installs from this source, open Sumo.apk."
