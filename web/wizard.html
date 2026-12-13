@@ -1,0 +1,341 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Option Wizard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f7;color:#152844;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1040px;margin:auto;padding:16px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin:0 0 16px}header b{font-size:20px;letter-spacing:-.8px}i{font: bold 30px Georgia;color:#00aa94;vertical-align:middle}small,label,p{color:#556780;font-size:12px}h1,h2,p{margin:0 0 10px}h1{font-size:23px;letter-spacing:-.9px}h2{font-size:16px;letter-spacing:-.3px}section{background:white;padding:16px;border-radius:18px;box-shadow:0 2px 6px #18355108;border:1px solid #dce4ed;margin-bottom:12px}.grid{display:grid;grid-template-columns:1fr 1.12fr;gap:14px;align-items:start}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}button,select,input,.upload{display:block;max-width:100%;min-width:0;width:100%;border:1px solid #d8e2ee;background:#f7f9fc;border-radius:10px;color:inherit;padding:10px 6px;font:inherit;font-size:14px}button,.upload,select,summary{cursor:pointer;font-weight:600}button:hover,.upload:hover{border-color:#1b69d7}.primary,.active{background:#2157ce;color:white;border-color:transparent}.upload{text-align:center;color:#2157ce}input,select{margin-top:3px}.legs{display:grid;grid-template-columns:1fr .85fr 1.35fr 1.16fr .68fr 26px;align-items:center;gap:4px;margin:5px 0}.legs>*{font-size:13px;padding:9px 2px}.legs small{font-size:11px;padding:0}.legs button{border:none;background:none;color:#b63d50}section.dark{background:#102844;color:white;border:0}.dark small,.dark p{color:#bdd0e4}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stats b{display:block;font-size:17px;overflow-wrap:anywhere}.up{color:#39e6b7}.down{color:#ff8791}svg{width:100%;display:block}input[type=range]{accent-color:#39e6b7;padding:0}.tag{background:#d9f4ef;color:#06725d;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700}.item{border-top:1px solid #e1e7ef;padding:10px 0;overflow-wrap:anywhere}.item button{width:auto}a{color:#2157ce}summary{padding:6px 0}#msg{color:#a33724}#bank{overflow-wrap:anywhere}#legs select{appearance:none;text-align:center}.fields>*,.grid>*,.legs>*{min-width:0}button:disabled{opacity:.55}#source{margin:6px 0}#chart{touch-action:pan-y} @media(max-width:740px){main{padding:9px}.grid{display:block}section{padding:12px;border-radius:14px}.legs{grid-template-columns:1fr .8fr 1.4fr 1.15fr .65fr 18px}.legs>*{font-size:12px}header{margin:0 4px 10px}}[hidden]{display:none!important}
+nav{margin-bottom:12px}nav button{border-radius:12px}#wizard{display:grid;grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr);gap:14px;align-items:start}#inputs{position:sticky;top:12px}#inputs h1{font-size:20px}#inputs input,#inputs select{font-size:16px;padding:10px 7px}#inputs .fields{gap:12px}#goal{background:#eef4ff;border-color:#91aff1;color:#164dbb;font-weight:700}#asof{margin:10px 0}.rules{padding:10px}.plan .row b{font-size:17px}.plan h2{margin:0}.plan .stats{gap:7px;margin:8px 0}.plan .stats b{font-size:15px}.plan .stats div{padding:7px;background:#f2f6fa;border-radius:9px}.plan .stats div:first-child{background:#dbf7ef;color:#00684d}.plan summary{color:#2157ce}.plan p{margin:5px 0}.plan .legline{font-size:13px;display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid #edeff5}.plan .warning{color:#895308}.plan button{margin-top:8px}.plan svg{background:#102844;border-radius:12px;margin:9px 0}.rules p{margin-top:6px}#summaryBox h2{margin-bottom:4px}#summaryBox p:last-child{margin:0}#summaryBox{scroll-margin:10px}#direction{white-space:nowrap}#results input{font-size:16px}.plan{overflow-wrap:anywhere}#inputs summary{font-size:13px;color:#2157ce}#inputs button{padding:13px}#importBox{margin:8px 0}#inputs .upload{margin-bottom:6px}#inputs .row{flex-wrap:wrap}@media(max-width:740px){#wizard{display:block}#inputs{position:static}#inputs .fields{gap:8px}#inputs select{font-size:14px}}.rank{display:grid;grid-template-columns:1.2fr 1fr 1fr;align-items:center;text-align:right;font-size:12px;padding:9px 0;gap:3px;border:0;border-top:1px solid #ffffff29;background:transparent;color:white;border-radius:0}.rank span:first-child{text-align:left}.rank span{overflow-wrap:anywhere}.rank:hover{background:#ffffff12}.rank span:nth-child(2){color:#42ebc4}.rank.head{color:#bed1ea;border:none;font-size:11px;padding-bottom:4px}#summaryBox{padding-bottom:10px}.plan{scroll-margin:10px}.rank.head span{color:inherit}.plan details{margin-top:4px}.plan .legline{gap:3px}#summaryBox small{display:block;margin-top:6px}</style>
+<main><header><b><i>∞</i> Option Wizard</b><span class="tag">Research only · GTP 1.6.1</span></header>
+
+<nav class="row"><button id="wizardTab" class="active">Expiry wizard</button><button id="builderTab">Leg builder</button></nav>
+<div id="wizard">
+<section id="inputs">
+<div class="row"><h1>Where will it expire?</h1><span id="direction" class="tag"></span></div>
+<div class="fields">
+<label>Index<select id="indexChoice"><option>NIFTY</option><option>SENSEX</option></select></label>
+<label>Prices<select id="dataChoice"><option>Illustrative</option><option>Imported close</option></select></label>
+</div>
+<div id="importBox" hidden><label class="upload">Load exchange CSV<input type="file" id="indexFile" multiple accept=".csv" hidden></label><label>Expiry<select id="dateChoice"></select></label><small id="loadMsg"></small></div>
+<div class="fields">
+<label>Index now<input type="number" id="now" value="25000" step="any"></label>
+<label>Expiry target<input type="number" id="goal" value="25400" step="any"></label>
+<label>Available capital ₹<input type="number" id="capital" value="100000"></label>
+<label>Maximum loss ₹<input type="number" id="ceiling" value="10000"></label>
+</div>
+<details><summary id="params"></summary><div class="fields">
+<label>Strategy lots<input id="countLots" type="number" value="1"></label><label>Units per lot<input id="units" type="number" value="50"></label>
+<label>All costs per plan ₹<input type="number" id="fees" value="100"></label><label>Sort by<select id="ordering"><option>Target P&L</option><option>Lowest loss</option><option>Best flat P&L</option></select></label></div></details>
+<p id="asof"></p>
+<button id="compare" class="primary">Compare strategies ↓</button>
+</section>
+<div><section class="dark" id="summaryBox" aria-live="polite"></section>
+<div id="results"></div>
+<details class="rules"><summary>How the comparison works</summary>
+<p>Each alternative uses the selected number of lots. Payoff equals expiry intrinsic value less entry premium and the costs entered. The screen requires positive P&L at the target and limits both net debit plus costs and maximum expiry loss. For directional targets, the payoff must also beat the flat-index outcome. A spread can still need more capital for broker margin. The plans are alternatives, not a combined portfolio.</p>
+<p>The search samples strikes around spot and the target for long calls, long puts, debit spreads and equal-width butterflies. One variation per structure is shown. Rankings describe the selected scenario only, without probabilities or a forecast. Closing prices may not be executable.</p></details>
+</div></div>
+<div id="builder" hidden><div class="grid"><div>
+<section><div class="row"><h1>Option wizard</h1><small>Research only</small></div>
+<div class="row"><button id="manual" class="active">Sandbox</button><button id="nse">NSE</button><button id="bse">BSE</button></div>
+<p id="source"></p>
+<div id="importer" hidden><label class="upload">Import F&amp;O CSV files<input hidden id="file" type="file" multiple accept=".csv" style="display:none"></label><p>Choose extracted UDiFF bhavcopies, one or more dates. <a id="download" target="_blank" rel="noopener noreferrer">Exchange reports ↗</a></p>
+<div class="fields"><label>Underlying<select id="sym"></select></label><label>Expiry<select id="exp"></select></label></div></div>
+<div id="watcher" hidden><button id="watch">Watch CSV folder</button><p id="watchStatus"></p></div>
+<p id="msg" role="alert"></p>
+<div id="config"><div class="fields"><label>Underlying price ₹<input id="spot" type="number" min=".01" value="1000"></label><label>Units per lot<input id="size" type="number" min="1" value="1"></label></div>
+<label>Market view<select id="bias"><option>Rising</option><option>Falling</option><option>Range bound</option><option>Large move</option><option>Custom</option></select></label>
+<div class="fields"><label>Structure<select id="structure"></select></label><label>Total costs ₹<input id="cost" type="number" min="0" value="0"></label></div>
+<p id="explain"></p>
+<div class="legs"><small>Side</small><small>Type</small><small>Strike ₹</small><small>Price ₹</small><small>Lots</small></div>
+<div id="legs"></div><button id="add">＋ Add leg</button></div></section>
+</div><div>
+<section class="dark"><div class="row"><h2>Expiry payoff</h2><small id="stamp"></small></div><div id="result" aria-live="polite"></div>
+<input step="any" id="probe" aria-label="Underlying at expiry" type="range" min="0" max="1000" value="500"><div id="scenario" class="row"></div>
+</section>
+<section><h2>Strategy notebook</h2><p>Save a version, adjust the legs, then compare expiry outcomes at the same price. Saved only in this browser.</p>
+<div class="row"><input id="title" maxlength="45" aria-label="Strategy name" placeholder="Name this version"><button style="width:84px" class="primary" id="save">Save</button></div><p id="notice" role="status"></p><div id="bank"></div></section>
+<section><details open><summary>Replay imported sessions</summary><p>Track the current legs from the earliest matching close to later closes. Uses exact contracts, unchanged lot sizes and one round of estimated costs. Missing sessions are skipped.</p><div id="tests"></div></details></section></div></div>
+<p>All prices in INR. Hypothetical expiry values assume the same underlying and expiry for every leg. Excludes margin, early exercise, settlement obligations and slippage unless included in costs. No orders or broker connection.</p></div></main>
+<script>
+const $=id=>document.getElementById(id), money=x=>x===Infinity?'Unlimited':x.toLocaleString('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}),uniq=x=>[...new Set(x)],num=x=>Math.round(x*100)/100
+const templates={
+Rising:{'Bull call spread':[[1,0,'CE'],[-1,1,'CE']],'Long call':[[1,0,'CE']]},
+Falling:{'Bear put spread':[[1,0,'PE'],[-1,-1,'PE']],'Long put':[[1,0,'PE']]},
+'Range bound':{'Iron condor':[[1,-2,'PE'],[-1,-1,'PE'],[-1,1,'CE'],[1,2,'CE']]},
+'Large move':{'Long straddle':[[1,0,'CE'],[1,0,'PE']],'Long strangle':[[1,-1,'PE'],[1,1,'CE']]},
+Custom:{'Custom legs':[[1,0,'CE']]}}
+let mode='Sandbox',db={NSE:[],BSE:[]},chain=[],historyRows=[],legs=[],current,span,notes=[]
+try{notes=JSON.parse(localStorage.getItem('gtp16')||'[]')}catch{}
+function options(el,list){el.replaceChildren(...list.map(x=>new Option(x,x)))}
+function csv(line){return line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(x=>x.trim().replace(/^"|"$/g,''))}
+function parse(text,ex){
+const lines=text.trim().split(/\r?\n/),head=csv(lines.shift()).map(x=>x.toLowerCase()),out=[]
+for(const l of lines){const a=csv(l),g=k=>a[head.indexOf(k)]||'',type=g('optntp').toUpperCase()
+if(!['CE','PE'].includes(type))continue
+const venue=g('src').toUpperCase()
+if(['NSE','BSE'].includes(venue)&&venue!==ex)throw Error('File belongs to '+venue)
+const r={day:g('traddt'),symbol:g('tckrsymb'),expiry:g('xprydt'),k:+g('strkpric'),type,p:+g('clspric'),spot:+g('undrlygpric'),size:+g('newbrdlotqty')}
+if(r.symbol&&/^\d{4}-\d\d-\d\d$/.test(r.day)&&/^\d{4}-\d\d-\d\d$/.test(r.expiry)&&r.k>0&&r.p>0&&r.spot>0&&r.size>0&&r.expiry>=r.day)out.push(r)}
+if(!out.length)throw Error('No usable options. Check UDiFF columns, dates, prices and lot size.')
+return out}
+$('file').onchange=async e=>{const m=mode,files=[...e.target.files];e.target.value=''
+try{const data=[];for(const f of files)parse(await f.text(),m).forEach(r=>data.push(r))
+const map=new Map([...db[m],...data].map(r=>[[r.day,r.symbol,r.expiry,r.k,r.type].join('|'),r]))
+db[m]=[...map.values()];if(m===mode)change(m)}catch(err){$('msg').textContent=err.message}}
+let watchId=0,watchTimer,watchMode
+function stopWatching(){
+watchId++;clearTimeout(watchTimer);watchMode=null;$('watch').textContent='Watch CSV folder';$('watchStatus').textContent=''}
+$('watch').onclick=async()=>{
+if(watchMode){stopWatching();return}
+const m=mode,id=++watchId
+try{
+const dir=await window.showDirectoryPicker({mode:'read'})
+if(id!==watchId)return
+watchMode=m;$('watch').textContent='Stop watching'
+const seen=new Map()
+async function scan(){
+if(id!==watchId)return
+try{
+let skipped=0,changed=false
+const map=new Map(db[m].map(r=>[[r.day,r.symbol,r.expiry,r.k,r.type].join('|'),r]))
+for await(const f of dir.values()){
+if(id!==watchId)return
+if(f.kind!=='file'||!f.name.toLowerCase().endsWith('.csv'))continue
+const file=await f.getFile()
+if(seen.get(f.name)===file.lastModified)continue
+try{for(const r of parse(await file.text(),m))map.set([r.day,r.symbol,r.expiry,r.k,r.type].join('|'),r)
+seen.set(f.name,file.lastModified);changed=true}catch{skipped++}
+}
+if(id!==watchId)return
+if(changed){
+const sym=$('sym').value,exp=$('exp').value,old=legs.map(l=>({...l})),size=+$('size').value
+db[m]=[...map.values()]
+options($('sym'),uniq(db[m].map(r=>r.symbol)).sort())
+if(sym)$('sym').value=sym
+symbols()
+if(exp){$('exp').value=exp;loadChain()
+if(size===+$('size').value){legs=old.map(l=>({...l,p:quote(l.type,l.k)}));render()}else $('msg').textContent='Lot size changed. Review the reset structure.'}
+}
+$('watchStatus').textContent='Checked '+new Date().toLocaleTimeString()+' · Every 60s while open · '+skipped+' skipped'
+}catch(e){if(id===watchId)$('watchStatus').textContent='Folder unavailable. Retrying in 60s.'}
+if(id===watchId)watchTimer=setTimeout(scan,60000)
+}
+scan()
+}catch(e){if(e.name!=='AbortError')$('msg').textContent='Folder access unavailable. Use file import instead.'}
+}
+function change(m){focusGoal=0;selectedBook="";
+stopWatching()
+$('watcher').hidden=m==='Sandbox'||!window.showDirectoryPicker
+mode=m;const manual=m==='Sandbox'
+for(const id of ['manual','nse','bse'])$(id).classList.toggle('active',$(id).textContent===m)
+$('importer').hidden=manual;$('spot').disabled=$('size').disabled=!manual
+$('download').href=m==='NSE'?'https://www.nseindia.com/all-reports-derivatives':'https://www.bseindia.com/markets/MarketInfo/BhavCopy.aspx'
+$('msg').textContent=''
+if(manual){$('spot').value=1000;$('size').value=1;historyRows=[];chain=[];$('source').textContent='Illustrative inputs · Edit prices and lots freely.';$('config').hidden=false;reset();return}
+options($('sym'),uniq(db[m].map(r=>r.symbol)).sort());symbols()}
+function symbols(){options($('exp'),uniq(db[mode].filter(r=>r.symbol===$('sym').value).map(r=>r.expiry)).sort());loadChain()}
+function loadChain(){selectedBook='';
+historyRows=db[mode].filter(r=>r.symbol===$('sym').value&&r.expiry===$('exp').value)
+const day=uniq(historyRows.map(r=>r.day)).sort().pop()
+chain=historyRows.filter(r=>r.day===day)
+$('config').hidden=!chain.length;$('source').textContent=chain.length?'Imported close · '+day+' · '+chain.length+' contracts':'Local file required · No live feed'
+if(chain.length){$('spot').value=chain[0].spot;$('size').value=chain[0].size;reset()}else{legs=[];render()}}
+function reset(){options($('structure'),Object.keys(templates[$('bias').value]));preset()}
+function strikes(type){return uniq(chain.filter(r=>r.type===type&&r.size===+$('size').value).map(r=>r.k)).sort((a,b)=>a-b)}
+function quote(type,k){return chain.find(r=>r.k===k&&r.type===type&&r.size===+$('size').value)?.p}
+function preset(){
+const spot=+$('spot').value,keys=uniq(chain.map(x=>x.k)).sort((a,b)=>a-b),atm=keys.reduce((n,k,i)=>Math.abs(k-spot)<Math.abs(keys[n]-spot)?i:n,0)
+legs=templates[$('bias').value][$('structure').value].map(([s,d,type])=>{
+const k=chain.length?keys[atm+d]:num(spot*(1+.05*d))
+return {s,type,k,p:chain.length?quote(type,k):num(spot*[.035,.017,.008][Math.abs(d)]),lots:1}})
+$('explain').textContent=({Rising:'Tests a move higher by expiry.',Falling:'Tests a move lower by expiry.','Range bound':'Tests whether the underlying stays between the short strikes.','Large move':'Tests a move strong enough to cover both premiums.',Custom:'Combine up to eight legs with one expiry.'})[$('bias').value]
+render()}
+function render(){
+$('legs').replaceChildren()
+legs.forEach((leg,i)=>{
+const div=document.createElement('div');div.className='legs'
+for(const [key,list] of [['s',['Buy','Sell']],['type',['CE','PE']],['k',chain.length?strikes(leg.type):null],['p'],['lots']]){
+const el=document.createElement(list?'select':'input');el.setAttribute('aria-label','Leg '+(i+1)+' '+key)
+if(list)options(el,list);else{el.type='number';el.step=key==='lots'?1:.01}
+el.value=key==='s'?(leg.s===1?'Buy':'Sell'):leg[key]??'';el.disabled=key==='p'&&!!chain.length
+el.oninput=()=>{leg[key]=key==='s'?(el.value==='Buy'?1:-1):key==='type'?el.value:+el.value
+if(chain.length&&['type','k'].includes(key)){leg.p=quote(leg.type,leg.k);render()}else draw()}
+div.append(el)}
+const del=document.createElement('button');del.textContent='×';del.onclick=()=>{legs.splice(i,1);render()};div.append(del);$('legs').append(div)})
+$('add').disabled=legs.length>=8;draw()}
+function value(t,x){return t.legs.reduce((v,l)=>v+l.s*l.lots*t.size*(Math.max(0,(x-l.k)*(l.type==='CE'?1:-1))-l.p),-t.cost)}
+function risk(t){
+const ks=uniq([0,...t.legs.map(l=>l.k)]).sort((a,b)=>a-b),ys=ks.map(x=>value(t,x)),last=ks.length-1,slope=t.legs.reduce((v,l)=>v+(l.type==='CE'?l.s*l.lots*t.size:0),0),roots=[]
+ks.forEach((x,i)=>{if(Math.abs(ys[i])<1e-7)roots.push(x)
+if(i&&ys[i]*ys[i-1]<0)roots.push(x-(x-ks[i-1])*ys[i]/(ys[i]-ys[i-1]))})
+if(slope*ys[last]<0)roots.push(ks[last]-ys[last]/slope)
+return {gain:slope>0?Infinity:Math.max(0,...ys),loss:slope<0?Infinity:Math.max(0,...ys.map(y=>-y)),roots:uniq(roots.map(num)),ks}}
+function draw(){
+const t={legs,spot:+$('spot').value,size:+$('size').value,cost:+$('cost').value,book:selectedBook||(mode==='Sandbox'?mode:[mode,$('sym').value,$('exp').value].join(' '))}
+current=null;$('stamp').textContent=selectedBook||mode;$('save').disabled=$('probe').hidden=true;$('scenario').textContent='';$('tests').textContent='Import at least two trading dates for the same expiry.'
+if(!legs.length||!legs.every(l=>l.k>0&&l.p>0&&Number.isInteger(l.lots)&&l.lots>0)||!(t.spot>0&&Number.isInteger(t.size)&&t.size>0&&t.cost>=0)){
+$('result').textContent=legs.length?'Check each leg, price and lot size. Choose available strikes.':'Add a leg or select a data source to begin.';bank();return}
+current=t;$('save').disabled=$('probe').hidden=false
+const r=risk(t),ks=r.ks.slice(1),a=Math.max(0,Math.min(...ks,t.spot,...r.roots,...(focusGoal?[focusGoal]:[]))-t.spot*.07),b=Math.max(...ks,t.spot,...r.roots,...(focusGoal?[focusGoal]:[]))+t.spot*.07
+span=[a,b];$('probe').value=1000*(t.spot-a)/(b-a)
+const pts=[a,...ks,b],ys=pts.map(x=>value(t,x)),top=Math.max(1,...ys),bot=Math.min(-1,...ys),X=x=>10+320*(x-a)/(b-a),Y=y=>12+122*(top-y)/(top-bot),z=Y(0),line=pts.map((x,i)=>X(x)+','+Y(ys[i])).join(' '),net=legs.reduce((v,l)=>v+l.s*l.lots*l.p*t.size,0)
+$('result').innerHTML='<div class="stats">'+[['Max gain',money(r.gain),'up'],['Max loss',money(r.loss),'down'],[net>=0?'Debit':'Credit',money(Math.abs(net))],['Break-even',r.roots.map(money).join(' · ')||'None']].map(([k,v,c])=>'<div><small>'+k+'</small><b class="'+(c||'')+'">'+v+'</b></div>').join('')+'</div>'+
+'<svg viewBox="0 0 340 166" id="chart" role="img" aria-label="Profit and loss by underlying price at expiry"><defs><linearGradient id="fill" x2="0" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="scale(1 146)"><stop offset="'+z/146+'" stop-color="#30e2ab"/><stop offset="'+z/146+'" stop-color="#ff627b"/></linearGradient></defs><polygon points="10,'+z+' '+line+' 330,'+z+'" fill="url(#fill)" opacity=".24"/><path d="M10 '+z+'H330" stroke="#aabbcc" stroke-dasharray="3 4"/><polyline points="'+line+'" fill="none" stroke="url(#fill)" stroke-width="2.6"/><path id="cursor" stroke="white" opacity=".65"/><circle id="dot" r="4" fill="white"/><g font-size="11" fill="#cedaea"><text x="10" y="158">'+num(a)+'</text><text x="330" text-anchor="end" y="158">'+num(b)+'</text></g></svg>'
+$('chart').onpointerdown=e=>{const rect=$('chart').getBoundingClientRect();$('probe').value=1000*((e.clientX-rect.left)*340/rect.width-10)/320;probe()}
+function probe(){const x=a+(b-a)*$('probe').value/1000,y=value(t,x);$('cursor').setAttribute('d','M'+X(x)+' 6V140');$('dot').setAttribute('cx',X(x));$('dot').setAttribute('cy',Y(y));$('scenario').innerHTML='<span>At '+money(x)+'</span><b class="'+(y>=0?'up':'down')+'">'+money(y)+'</b>';bank(x)}
+$('probe').oninput=probe;probe();replay(t)}
+function replay(t){
+let first,rows=[]
+for(const day of uniq(historyRows.map(r=>r.day)).sort()){
+const book=historyRows.filter(r=>r.day===day),prices=legs.map(l=>book.find(r=>r.k===l.k&&r.type===l.type&&r.size===t.size)?.p)
+if(prices.some(p=>!p))continue
+const val=legs.reduce((v,l,i)=>v+l.s*prices[i]*l.lots*t.size,0)
+if(first===undefined)first=val
+rows.push(day+'   '+(rows.length?money(val-first-t.cost):'Entry close'))}
+if(rows.length)$('tests').innerText=rows.join('\n')}
+function bank(x){
+$('bank').replaceChildren()
+notes.forEach((n,i)=>{
+const d=document.createElement('div');d.className='item'
+const row=document.createElement('div');row.className='row'
+const text=document.createElement('b');text.textContent=n.name
+row.append(text)
+const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{notes.splice(i,1);persist();bank(x)};row.append(del);d.append(row)
+const info=document.createElement('small');info.textContent=n.book+' · '+n.legs.map(l=>(l.s>0?'Buy ':'Sell ')+l.lots+' × '+l.k+' '+l.type+' @ '+l.p).join(' · ')+' · Lot '+n.size+' · Costs '+money(n.cost)
+d.append(info)
+if(current&&n.book===current.book&&x!=null){const pnl=document.createElement('div');pnl.textContent='At '+money(x)+' → '+money(value(n,x));d.append(pnl)}
+if(n.book==='Sandbox'){const edit=document.createElement('button');edit.textContent='Edit copy';edit.onclick=()=>{change('Sandbox');$('bias').value='Custom';reset();$('spot').value=n.spot;$('size').value=n.size;$('cost').value=n.cost;legs=n.legs.map(l=>({...l}));render();window.scrollTo(0,0)};d.append(edit)}
+$('bank').append(d)})}
+function persist(){try{localStorage.setItem('gtp16',JSON.stringify(notes));$('notice').textContent='Saved on this device.'}catch{$('notice').textContent='Browser storage unavailable. Session only.'}}
+$('save').onclick=()=>{if(!current)return;notes.unshift(JSON.parse(JSON.stringify({...current,name:$('title').value.trim()||'Version '+(notes.length+1)})));$('title').value='';persist();$('probe').oninput()}
+$('add').onclick=()=>{const k=chain.length?strikes('CE')[0]:+$('spot').value;legs.push({k,s:1,type:'CE',lots:1,p:chain.length?quote('CE',k):1});render()}
+for(const id of ['manual','nse','bse'])$(id).onclick=()=>change($(id).textContent)
+$('sym').onchange=symbols;$('exp').onchange=loadChain;$('bias').onchange=reset;$('structure').onchange=preset
+for(const id of ['spot','size','cost'])$(id).oninput=draw
+
+const isSample=()=>$('dataChoice').selectedIndex===0,exchange=()=>$('indexChoice').value==='NIFTY'?'NSE':'BSE'
+function pageWizard(on){if(on)stopWatching();
+$('wizard').hidden=!on;$('builder').hidden=on;$('wizardTab').classList.toggle('active',on);$('builderTab').classList.toggle('active',!on)
+if(on)refreshDates()
+window.scrollTo(0,0)}
+$('wizardTab').onclick=()=>pageWizard(true);$('builderTab').onclick=()=>pageWizard(false)
+const indexRows=()=>db[exchange()].filter(r=>r.symbol.toUpperCase()===$('indexChoice').value)
+function refreshDates(){
+const prev=$('dateChoice').value
+options($('dateChoice'),uniq(indexRows().map(r=>r.expiry)).sort())
+if(indexRows().some(r=>r.expiry===prev))$('dateChoice').value=prev
+$('importBox').hidden=isSample()
+$('now').disabled=$('units').disabled=!isSample()
+evaluatePlans()}
+$('indexFile').onchange=async e=>{
+const ex=exchange(),files=Array.from(e.target.files);e.target.value=''
+try{
+const combined=new Map(db[ex].map(r=>[[r.symbol,r.day,r.expiry,r.type,r.k].join('|'),r]))
+for(const file of files)for(const r of parse(await file.text(),ex))combined.set([r.symbol,r.day,r.expiry,r.type,r.k].join('|'),r)
+db[ex]=[...combined.values()];$('loadMsg').textContent='';refreshDates()
+}catch(err){$('loadMsg').textContent=err.message}}
+function pickIndex(){
+const n=exchange()==='NSE'
+$('now').value=n?25000:80000;$('units').value=n?50:20;$('goal').value=n?25400:81000
+$('loadMsg').textContent='';refreshDates()}
+$('indexChoice').onchange=$('dataChoice').onchange=pickIndex
+$('dateChoice').onchange=evaluatePlans
+for(const id of ['now','goal','capital','ceiling','countLots','fees','units','ordering'])$(id).oninput=evaluatePlans
+$('compare').onclick=()=>{evaluatePlans();$('summaryBox').scrollIntoView({behavior:'smooth'})}
+function planChart(c,target){
+const {t,r}=c,prices=t.legs.map(l=>l.k),lo=Math.max(0,Math.min(t.spot,target,...prices,...r.roots)-t.spot*.013),hi=Math.max(t.spot,target,...prices,...r.roots)+t.spot*.013
+const xs=uniq([lo,hi,t.spot,target,...prices]).sort((a,b)=>a-b),vs=xs.map(x=>value(t,x)),max=Math.max(1,...vs),min=Math.min(-1,...vs)
+const X=x=>12+296*(x-lo)/(hi-lo),Y=y=>24+85*(max-y)/(max-min),zero=Y(0)
+const pts=xs.map((x,i)=>X(x)+','+Y(vs[i])).join(' '),id='area'+c.id
+return '<svg viewBox="0 0 320 137" role="img" aria-label="Expiry payoff, target '+target+'"><defs><linearGradient id="'+id+'" x1="0" x2="0" y1="0" y2="137" gradientUnits="userSpaceOnUse"><stop offset="'+zero/137+'" stop-color="#3de7b7"/><stop offset="'+zero/137+'" stop-color="#ff7796"/></linearGradient></defs>'+
+'<polygon points="12,'+zero+' '+pts+' 308,'+zero+'" fill="url(#'+id+')" opacity=".21"/><path stroke="#8099b3" stroke-dasharray="3 3" d="M12 '+zero+'H308 M'+X(t.spot)+' 21V111"/><polyline points="'+pts+'" stroke="url(#'+id+')" stroke-width="2.5" fill="none"/>'+
+'<path d="M'+X(target)+' 19V111" stroke="#fff" opacity=".7"/><circle cx="'+X(target)+'" cy="'+Y(c.pnl)+'" r="3.5" fill="white"/><g fill="#dae9ff" font-size="11"><text x="'+Math.max(56,Math.min(264,X(target)))+'" y="14" text-anchor="middle">Target '+target+'</text><text x="12" y="127">'+num(lo)+'</text><text text-anchor="end" x="308" y="127">'+num(hi)+'</text><text x="3" y="'+(zero+3)+'">0</text></g></svg>'
+}
+function evaluatePlans(){
+const sample=isSample(),name=$('indexChoice').value,exp=$('dateChoice').value
+let rows=indexRows().filter(r=>r.expiry===exp),day=uniq(rows.map(r=>r.day)).sort().pop()
+rows=rows.filter(r=>r.day===day)
+$('results').replaceChildren();$('direction').textContent='';$('params').textContent='Lots and costs'
+const message=s=>$('summaryBox').textContent=s
+$('asof').textContent=sample?'Example only · Assumed premiums, spot and lot size. No live quotes.':exchange()+' · '+(day?'Close '+day+' · Expiry '+exp:'Select an index file')
+if(!sample){
+if(!rows.length){$('now').value=$('units').value='';return message('Import a '+name+' options CSV from '+exchange()+' or choose Illustrative to try the wizard.')}
+if(rows.some(r=>r.size!==rows[0].size||r.spot!==rows[0].spot))return message('Inconsistent lot sizes or underlying prices in this expiry.')
+$('now').value=rows[0].spot;$('units').value=rows[0].size
+}
+const spot=+$('now').value,target=+$('goal').value,size=+$('units').value,lots=+$('countLots').value,cost=+$('fees').value,capital=+$('capital').value,cap=+$('ceiling').value
+if(![spot,target,capital,cap,size,lots].every(x=>x>0&&x<1e10)||!Number.isInteger(size)||!Number.isInteger(lots)||!$('fees').value||cost<0||cost>=1e10)return message('Enter positive prices, capital and loss limit, whole lots and units, and non-negative costs.')
+$('params').textContent=lots+' × '+size+' units · '+money(cost)+' costs · Adjust'
+$('direction').textContent=((target/spot-1)*100).toFixed(2)+'%'
+const step=exchange()==='NSE'?50:100
+if(sample){
+rows=[]
+const middle=Math.round(spot/step)*step
+for(let j=-40;j<=40;j++){
+const k=middle+j*step
+if(k<=0)continue
+for(const type of ['CE','PE']){
+const d=(spot-k)*(type==='CE'?1:-1),p=num((d+Math.hypot(d,spot*.013))/2)
+if(p>0)rows.push({k,type,p})}}
+}
+const plans=[],limits={loss:0,cash:0,flat:0},book=(sample?'Example ':exchange()+' ')+name+' '+(sample?spot:exp)
+function consider(label,list){
+const t={spot,size,cost,book,legs:list.map(([l,s])=>({type:l.type,k:l.k,p:l.p,s:Math.sign(s),lots:lots*Math.abs(s)}))}
+const debit=num(t.legs.reduce((z,l)=>z+l.p*l.s*l.lots*size,cost)),r=risk(t),pnl=num(value(t,target))
+if(!(debit>cost)||r.loss<=0||!Number.isFinite(r.loss)||r.gain<=0)return
+if(pnl<=0){limits.flat++;return}
+if(target!==spot&&pnl<=num(value(t,spot)))return
+if(num(r.loss)>cap)limits.loss++
+if(debit>capital)limits.cash++
+if(num(r.loss)>cap||debit>capital)return
+plans.push({label,t,debit,r,pnl,flat:num(value(t,spot)),mirror:num(value(t,Math.max(0,2*spot-target))),spread:list.length>1})}
+for(const type of ['CE','PE']){
+const pool=rows.filter(r=>r.type===type),near=x=>pool.slice().sort((a,b)=>Math.abs(a.k-x)-Math.abs(b.k-x)).slice(0,10)
+const list=uniq([...near(spot),...near(target),...near((spot+target)/2)]).sort((a,b)=>a.k-b.k)
+const call=type==='CE',map=new Map(pool.map(l=>[num(l.k),l]))
+for(const a of list){
+consider(call?'Long call':'Long put',[[a,1]])
+for(const b of list){
+if((call?a.k<b.k:a.k>b.k)&&a.p>b.p&&a.p-b.p<Math.abs(a.k-b.k))consider(call?'Bull call spread':'Bear put spread',[[a,1],[b,-1]])
+if(a.k<b.k){
+const c=map.get(num(2*b.k-a.k))
+if(c&&a.p-2*b.p+c.p<b.k-a.k&&(call?a.p>b.p&&b.p>c.p:a.p<b.p&&b.p<c.p))consider(call?'Call butterfly':'Put butterfly',[[a,1],[b,-2],[c,1]])}
+}}}
+const order=$('ordering').selectedIndex
+plans.sort((a,b)=>(order===1?a.r.loss-b.r.loss:order===2?b.flat-a.flat:0)||b.pnl-a.pnl||a.r.loss-b.r.loss)
+const shown=uniq(plans.map(p=>p.label)).map(label=>plans.find(p=>p.label===label))
+$('summaryBox').innerHTML='<h2>'+(shown.length?shown.length+' alternatives at '+target:'No match at '+target)+'</h2><p>'+(shown.length?'One per structure · '+$('ordering').value+' · Dashed line shows spot.':'No tested plan has a positive target payoff within both inputs.')+'</p><p>'+limits.loss+' over loss limit · '+limits.cash+' over cash budget · '+limits.flat+' non-positive at target. Counts can overlap.</p>'
+if(shown.length){
+$('summaryBox').insertAdjacentHTML('beforeend','<div class="rank head"><span>Strategy ↓</span><span>Target P&L</span><span>Max loss</span></div>')
+}
+for(const [id,c] of shown.entries()){
+c.id=id
+const el=document.createElement('section');el.className='plan'
+const {t,r}=c,metric=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>'
+el.innerHTML='<div class="row"><h2>'+c.label+'</h2><span class="tag">'+(c.spread?'Check margin':'Premium funded')+'</span></div>'+
+'<div class="stats">'+metric('At target',money(c.pnl))+metric('Max expiry loss',money(r.loss))+metric('Debit incl. costs',money(c.debit))+metric('Max gain',money(r.gain))+'</div>'+
+planChart(c,target)+'<p>Break-even · '+r.roots.map(money).join(' / ')+'</p><p>Flat '+money(c.flat)+' · At '+num(Math.max(0,2*spot-target))+' '+money(c.mirror)+'</p>'+
+(c.spread?'<p class="warning">Short legs require a broker margin check. Debit alone cannot confirm affordability.</p>':'')+
+'<details><summary>View '+t.legs.length+' leg'+(t.legs.length>1?'s':'')+'</summary>'+t.legs.map(l=>'<div class="legline"><span>'+(l.s>0?'Buy ':'Sell ')+l.lots+' × '+l.k+' '+l.type+'</span><b>'+money(l.p)+'</b></div>').join('')+'</details><button>Explore payoff</button>'
+el.querySelector('button').onclick=()=>explore(c,target,sample,name,exp)
+const row=document.createElement('button');row.className='rank'
+row.innerHTML='<span>'+c.label+(c.spread?' *':'')+'</span><span>'+money(c.pnl)+'</span><span>'+money(c.r.loss)+'</span>'
+row.onclick=()=>el.scrollIntoView({behavior:'smooth'})
+$('summaryBox').append(row)
+if(id===shown.length-1&&shown.some(p=>p.spread))$('summaryBox').insertAdjacentHTML('beforeend','<small>* Broker margin unverified. Tap a strategy for its chart.</small>')
+$('results').append(el)
+}}
+let selectedBook='',focusGoal=0
+function explore(c,target,sample,name,exp){
+pageWizard(false)
+change(sample?'Sandbox':exchange())
+if(!sample){$('sym').value=db[exchange()].find(r=>r.symbol.toUpperCase()===name).symbol;symbols();$('exp').value=exp;loadChain()}
+$('bias').value='Custom';reset()
+$('spot').value=c.t.spot;$('size').value=c.t.size;$('cost').value=c.t.cost
+legs=c.t.legs.map(l=>({...l}));selectedBook=c.t.book;focusGoal=target
+$('title').value=c.label+' · '+name
+render()
+$('probe').value=1000*(target-span[0])/(span[1]-span[0]);$('probe').oninput()
+$('result').parentElement.scrollIntoView({behavior:'smooth',block:'center'})
+}
+refreshDates()
+
+change('Sandbox')
+</script></html>

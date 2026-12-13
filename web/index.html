@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sumo</title>
+<meta name="claude:search" content="Sumo is a phone-first Indian market watchlist and paper-trading app that runs entirely in the browser. Load NSE end-of-day bhavcopy files to see Nifty, Bank Nifty and Sensex cards, stock candle charts with pinch and swipe, practise buy and sell trades on a paper book, and compare option strategies in the built-in option wizard. Similar to a broker watchlist app without login.">
+<meta name="theme-color" content="#112748">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2f7,#0b1424);--card:light-dark(#fff,#13203a);--ink:light-dark(#152844,#e8eef8);--mute:light-dark(#5d6f8a,#93a4bf);--line:light-dark(#dbe3ee,#22314d);--accent:light-dark(#1f56c9,#7fb0ff);--soft:light-dark(#e8effc,#1b2d4f);--up:light-dark(#0f8a6c,#3fd5ad);--down:light-dark(#c4532a,#ff9a6b);--navy:#112748}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:40px;padding:6px 10px;border-radius:10px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+main{max-width:560px;margin:auto;padding:12px 12px 96px}
+header{display:flex;align-items:center;gap:10px;padding:4px 2px 12px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--navy);display:grid;place-items:center;color:#45f3cc;font:700 21px Georgia,serif}
+header h1{font-size:22px;margin:0;letter-spacing:-.5px;flex:1}
+.pill{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:#fde7b0;color:#7a4b00;white-space:nowrap}
+.pill.real{background:var(--soft);color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.idx{border-radius:16px;padding:10px 10px 8px;color:#fff;text-align:left;display:block;width:100%;min-height:0}
+.idx:nth-child(1){background:linear-gradient(160deg,#123d3b,#0d2430)}.idx:nth-child(2){background:linear-gradient(160deg,#4a1f33,#26162a)}.idx:nth-child(3){background:linear-gradient(160deg,#173a66,#101f3c)}
+.idx small{display:block;opacity:.85;font-size:12px}.idx b{display:block;font-size:17px;letter-spacing:-.3px}.idx svg{width:100%;height:38px;display:block;margin:4px 0 2px}.idx em{font-style:normal;font-size:12px;display:block}
+.panel{background:var(--card);border-radius:18px;padding:12px;margin:12px 0;box-shadow:0 1px 2px #0001}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chartHead b{font-size:17px}.chartHead small{color:var(--mute);display:block}
+.seg{display:flex;gap:2px;margin:8px 0;background:var(--bg);border-radius:12px;padding:3px}
+.seg button{flex:1;font-size:13px;min-height:34px}.seg button.on{background:var(--card);color:var(--accent);font-weight:600;box-shadow:0 1px 2px #0002}
+.plot{width:100%;height:250px;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.plot text{font-size:11px;fill:var(--mute)}
+.panTools{display:flex;align-items:center;justify-content:space-between;gap:2px;font-size:13px}
+.panTools button{min-width:34px;color:var(--accent)}.panTools button:disabled{opacity:.35}
+.lens{font-size:12px;color:var(--mute);min-height:18px;margin:2px 0}
+.trade{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.buy,.sell{color:#fff;font-weight:700;min-height:46px;font-size:16px}.buy{background:#0f8a6c}.sell{background:#c4532a}
+.up{color:var(--up)}.down{color:var(--down)}
+.search{width:100%;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.list{background:var(--card);border-radius:18px;overflow:hidden;margin-top:8px}
+.item{display:grid;grid-template-columns:minmax(0,1.2fr) 76px minmax(0,1fr) 36px;align-items:center;gap:8px;padding:9px 6px 9px 12px;border-bottom:1px solid var(--line);width:100%;text-align:left;border-radius:0}
+.item:last-child{border-bottom:0}.item b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}.item small{color:var(--mute);font-size:12px}
+.item .px{text-align:right}.item svg{width:76px;height:28px}
+.star{font-size:19px;color:var(--mute);min-height:40px;padding:0}.star.on{color:#e0a100}
+.note{color:var(--mute);font-size:13px;margin:6px 2px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;max-width:140px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--mute)}
+nav.tabs button span{font-size:19px;line-height:1}nav.tabs button.on{color:var(--accent);font-weight:600}
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat div{background:var(--bg);border-radius:12px;padding:8px 10px}.stat small{color:var(--mute);display:block;font-size:12px}.stat b{font-size:17px}
+.pos{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:10px 2px;border-bottom:1px solid var(--line);width:100%;text-align:left;border-radius:0}
+.pos small{color:var(--mute)}.pos .r{text-align:right}
+h2{font-size:17px;margin:4px 0 8px}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:18px;text-align:center;display:block;cursor:pointer}
+.drop.over{border-color:var(--accent);background:var(--soft)}
+.primary{background:var(--accent);color:#fff;font-weight:600}
+.ghost{background:var(--soft);color:var(--accent);font-weight:600}
+ol{padding-left:20px}li{margin:4px 0}
+textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px;font-size:13px}
+#wizardFrame{width:100%;border:0;border-radius:16px;height:calc(100vh - 150px);min-height:520px;background:#eff3f7}
+.sheet{position:fixed;inset:auto 0 0 0;background:var(--card);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0003;max-width:560px;margin:auto;z-index:5}
+.fld{display:block;font-size:13px;color:var(--mute);margin:8px 0}.fld input,.fld select{display:block;width:100%;font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);margin-top:3px}
+.call{border-bottom:1px solid var(--line);padding:10px 0}.call .row{flex-wrap:wrap}
+.sheet label{display:block;font-size:13px;color:var(--mute);margin:8px 0}.sheet input{width:100%;font-size:18px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;z-index:6;max-width:92vw}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo" aria-hidden="true">∞</div><h1>Sumo</h1><span id="status" class="pill">Demo</span></header>
+
+<section id="v-watchlist">
+ <div class="cards" id="cards"></div>
+ <div class="panel" id="chartBox" hidden>
+  <div class="row chartHead"><div><b id="cName"></b><small id="cSub"></small></div><div style="text-align:right"><b id="cLast"></b><small id="cChg"></small></div><button id="cClose" aria-label="Close chart">Close ×</button></div>
+  <div class="seg" id="frames"><button data-f="D" class="on">Daily</button><button data-f="W">Weekly</button></div>
+  <svg class="plot" id="plot" role="img" aria-label="Candle chart"></svg>
+  <div class="lens" id="lens"></div>
+  <div class="panTools"><button id="prev" aria-label="Earlier">‹</button><small id="range"></small><button id="next" aria-label="Newer">›</button><button id="wide">75</button><button id="latest">Latest</button></div>
+  <div class="trade" id="tradeBtns"><button class="buy" data-side="B">Buy</button><button class="sell" data-side="S">Sell</button></div>
+ </div>
+ <input class="search" id="q" type="search" placeholder="Search stocks" autocomplete="off" aria-label="Search stocks">
+ <p class="note" id="listNote"></p>
+ <div class="list" id="list"></div>
+</section>
+
+<section id="v-paper" hidden>
+ <div class="panel"><div class="row"><h2>Paper book</h2><small class="note" id="bookName"></small></div>
+  <div class="stat" id="stats"></div>
+  <p class="note">Fills at the price you enter, usually the last close. No charges, slippage or margin. Kept only in this browser.</p></div>
+ <div class="panel"><h2>Open positions</h2><div id="positions"></div></div>
+ <div class="panel"><h2>Trades</h2><div id="trades"></div></div>
+ <div class="panel"><h2>Backup</h2><p class="note">Copy your book to keep it, or paste a copy to restore it on another phone.</p>
+  <div class="row"><button class="ghost" id="copyBook">Copy book</button><button class="ghost" id="restoreBook">Restore</button><button id="resetBook">Start again</button></div>
+  <textarea id="bookText" hidden aria-label="Paste a copied book here"></textarea></div>
+</section>
+
+<section id="v-wizard" hidden>
+ <iframe id="wizardFrame" title="Option wizard" loading="lazy"></iframe>
+ <p class="note">Same NSE option CSV files work here: choose Imported close, then load them.</p>
+</section>
+
+<section id="v-calls" hidden>
+ <div class="panel"><div class="row"><h2>Trade calls</h2><button class="ghost" id="notifyBtn">Notify me</button></div>
+  <p class="note" id="callsNote"></p><div id="calls"></div>
+  <p class="note">Rule: a close above the previous 20-day high is a Buy call, below the 20-day low a Sell call. Stop at the 10-day low or high, target twice the risk. Checked on your watchlist after each day's prices load. A rule, not advice; past behaviour does not promise the next move.</p></div>
+</section>
+
+<section id="v-settings" hidden>
+ <div class="panel"><h2>Your broker</h2>
+  <label class="fld">Broker<select id="broker"><option value="">None, paper only</option><option>Zerodha</option><option>Dhan</option><option>m.Stock</option><option>Kotak Neo</option><option>Shoonya</option><option>Interactive Brokers</option></select></label>
+  <div id="keyBox" hidden>
+   <label class="fld">Client ID<input id="kClient" autocomplete="off"></label>
+   <label class="fld">API key<input id="kKey" type="password" autocomplete="off"></label>
+   <label class="fld">Access token (today's)<input id="kToken" type="password" autocomplete="off"></label>
+   <div class="row"><button class="primary" id="kSave">Save</button><button class="ghost" id="kTest">Test live prices</button><button id="kForget">Forget keys</button></div>
+  </div>
+  <p class="note" id="kMsg" role="status"></p>
+  <p class="note">Keys stay only on this phone, in this browser, and go only to your broker. Don't save them on a shared phone. Orders never go by API from a phone: SEBI allows API orders only from a registered static IP, so a call opens your broker to confirm it there.</p>
+ </div>
+
+ <div class="panel"><h2>Load NSE closing prices</h2>
+  <label class="drop" id="drop">Tap to choose files, or drop them here<br><small class="note">Bhavcopy .zip or .csv · several days at once</small><input type="file" id="files" multiple accept=".csv,.zip" hidden></label>
+  <div id="autoBox" hidden><button class="primary" id="autoNse" style="width:100%;margin-top:10px">Fetch the last 30 NSE days</button></div>
+  <p class="note" id="loadMsg" role="status"></p>
+  <ol>
+   <li>Open <a href="https://www.nseindia.com/all-reports" target="_blank" rel="noopener noreferrer">NSE all reports</a> and download <b>CM - Bhavcopy (UDiFF)</b> for each day you want. That gives every share.</li>
+   <li>From <a href="https://www.nseindia.com/all-reports-derivatives" target="_blank" rel="noopener noreferrer">NSE derivatives reports</a> download <b>F&amp;O - UDiFF Bhavcopy</b>. That gives Nifty, Bank Nifty and the option chains for the wizard.</li>
+   <li>For Sensex, add the BSE derivatives bhavcopy from <a href="https://www.bseindia.com/markets/MarketInfo/BhavCopy.aspx" target="_blank" rel="noopener noreferrer">BSE</a>.</li>
+   <li>Choose the downloaded files here. Zips are fine. More days give longer charts.</li>
+  </ol>
+  <p class="note">Sumo never contacts NSE or any broker itself; files stay on this device. End-of-day prices only, not live. Use only data you are entitled to use.</p>
+ </div>
+ <div class="panel"><h2>On this device</h2><p id="daysInfo" class="note"></p><div class="row"><button class="ghost" id="demoBtn">Show demo</button><button id="clearData">Clear loaded data</button></div></div>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+ <button data-v="watchlist" class="on"><span>☆</span>Watchlist</button>
+ <button data-v="calls"><span>◎</span>Calls</button>
+ <button data-v="paper"><span>⇄</span>Paper</button>
+ <button data-v="wizard"><span>◇</span>Wizard</button>
+ <button data-v="settings"><span>⚙</span>Settings</button>
+</nav>
+
+<div class="sheet" id="ticket" hidden role="dialog" aria-label="Paper order">
+ <div class="row"><h2 id="tTitle"></h2><button id="tClose" aria-label="Close">×</button></div>
+ <label>Quantity<input id="tQty" type="number" min="1" step="1" inputmode="numeric"></label>
+ <label>Price ₹<input id="tPx" type="number" min="0.01" step="0.05" inputmode="decimal"></label>
+ <p class="note" id="tVal"></p>
+ <button id="tGo" class="primary" style="width:100%;min-height:48px"></button>
+ <button id="tBroker" class="ghost" style="width:100%;min-height:46px;margin-top:8px" hidden></button>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id)
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const inr=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d}):'–'
+const rs=x=>(x<0?'-₹':'₹')+inr(Math.abs(x))
+const pct=x=>(x>=0?'+':'')+x.toFixed(2)+'%'
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}}
+
+// ---------- chart helpers (from the ChatGPT chart pack: depthStops, fitWindow, gestures) ----------
+const depthStops=[[0,'#157563','#AE562E'],[.15,'#269782','#D87947'],[.34,'#63BEA9','#F1AB7C'],[.49,'#3AAE94','#E7925D'],[.8,'#21917D','#D57442'],[1,'#136B5D','#A7502D']]
+const wick={up:'#187D6B',down:'#B85F37'},tag={up:'#156B5C',down:'#A64D27'}
+const indexInk=['#45f3cc','#ff8297','#70caff']
+function fitWindow(length,start,count=35,max=75){const n=Math.min(length,max,Math.max(12,Math.round(count)));return{start:Math.max(0,Math.min(length-n,Math.round(start))),count:n}}
+function bindChartGestures(node,config){
+ const points=new Map();let base,drag=false,suppressUntil=0
+ function measure(){const [a,b]=points.values();if(!a)return null;const rect=node.getBoundingClientRect(),width=rect.width*config.portion()
+  const x=b?(a.x+b.x)/2:a.x
+  return{x,ratio:Math.max(0,Math.min(1,(x-rect.left)/width)),dist:b?Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)):0,width}}
+ function begin(){if(points.size)base={...config.read(),...measure()}}
+ function down(e){if(e.button!==0||points.size>=2)return;if(!points.size)drag=false;points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(points.size===2)drag=true;begin()}
+ function move(e){if(!points.has(e.pointerId))return;points.set(e.pointerId,{x:e.clientX,y:e.clientY});const m=measure()
+  if(!drag&&Math.abs(m.x-base.x)<5)return;drag=true
+  if(!node.hasPointerCapture(e.pointerId)&&e.isTrusted)try{node.setPointerCapture(e.pointerId)}catch{}
+  const n=m.dist?Math.max(12,Math.min(config.max(),Math.round(base.count*base.dist/m.dist))):base.count
+  const start=m.dist?base.start+base.count*base.ratio-n*m.ratio:base.start-(m.x-base.x)*base.count/base.width
+  config.set(start,n)}
+ function end(e){if(!points.delete(e.pointerId))return;if(drag)suppressUntil=performance.now()+380;begin()}
+ function click(e){if(performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation()}}
+ const ev={pointerdown:down,pointermove:move,pointerup:end,pointercancel:end,lostpointercapture:end,click}
+ for(const [k,f] of Object.entries(ev))node.addEventListener(k,f,k==='click')
+}
+
+// ---------- data ----------
+let DAYS=[],EQ={},IDX={},demo=false,BOOK='sumo.paper'
+const IDXNAMES=[['NIFTY','Nifty 50'],['BANKNIFTY','Bank Nifty'],['SENSEX','Sensex']]
+const NIFTY50='ADANIENT ADANIPORTS APOLLOHOSP ASIANPAINT AXISBANK BAJAJ-AUTO BAJFINANCE BAJAJFINSV BEL BHARTIARTL CIPLA COALINDIA DRREDDY EICHERMOT ETERNAL GRASIM HCLTECH HDFCBANK HDFCLIFE HINDALCO HINDUNILVR ICICIBANK INDIGO INFY ITC JIOFIN JSWSTEEL KOTAKBANK LT M&M MARUTI MAXHEALTH NESTLEIND NTPC ONGC POWERGRID RELIANCE SBILIFE SBIN SHRIRAMFIN SUNPHARMA TATACONSUM TMPV TATASTEEL TCS TECHM TITAN TRENT ULTRACEMCO WIPRO'.split(' ')
+let watch=store.get('sumo.watch',NIFTY50)
+
+function db(){return new Promise((ok,no)=>{try{const r=indexedDB.open('sumo',1);r.onupgradeneeded=()=>r.result.createObjectStore('days',{keyPath:'day'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+async function dbAll(){try{const d=await db();return await new Promise(ok=>{const q=d.transaction('days').objectStore('days').getAll();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])})}catch{return []}}
+async function dbPut(rows){try{const d=await db();await new Promise(ok=>{const t=d.transaction('days','readwrite');for(const r of rows)t.objectStore('days').put(r);t.oncomplete=ok;t.onerror=ok})}catch{}}
+async function dbClear(){try{const d=await db();await new Promise(ok=>{const t=d.transaction('days','readwrite');t.objectStore('days').clear();t.oncomplete=ok;t.onerror=ok})}catch{}}
+
+let dayRows={} // day -> {day,eq:{sym:[o,h,l,c,pc,v]},idx:{name:c}}
+function rebuild(){
+ DAYS=Object.keys(dayRows).sort();EQ={};IDX={}
+ for(const d of DAYS){const r=dayRows[d]
+  for(const [s,a] of Object.entries(r.eq||{}))(EQ[s]||=[]).push({d,o:a[0],h:a[1],l:a[2],c:a[3],pc:a[4],v:a[5]})
+  for(const [s,c] of Object.entries(r.idx||{}))(IDX[s]||=[]).push({d,o:c,h:c,l:c,c})}
+}
+
+function csvSplit(line){return line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(x=>x.trim().replace(/^"|"$/g,''))}
+function parseCsv(text){
+ const lines=text.split(/\r?\n/).filter(Boolean);if(!lines.length)return 0
+ const head=csvSplit(lines.shift()).map(x=>x.toLowerCase()),at=k=>head.indexOf(k)
+ if(at('tckrsymb')<0||at('traddt')<0)throw Error('not a UDiFF bhavcopy (old-format files are not supported)')
+ const I={d:at('traddt'),s:at('tckrsymb'),tp:at('fininstrmtp'),sr:at('sctysrs'),o:at('opnpric'),h:at('hghpric'),l:at('lwpric'),c:at('clspric'),pc:at('prvsclsgpric'),v:at('ttltradgvol'),u:at('undrlygpric'),src:at('src')}
+ let n=0
+ for(const l of lines){const a=csvSplit(l),d=a[I.d],s=a[I.s],tp=(a[I.tp]||'').toUpperCase(),src=(a[I.src]||'').toUpperCase()
+  if(!/^\d{4}-\d\d-\d\d$/.test(d)||!s)continue
+  const r=dayRows[d]||={day:d,eq:{},idx:{}}
+  if(tp==='STK'&&src!=='BSE'&&['EQ','BE','BZ'].includes((a[I.sr]||'').toUpperCase())){
+   const c=+a[I.c];if(c>0){r.eq[s]=[+a[I.o]||c,+a[I.h]||c,+a[I.l]||c,c,+a[I.pc]||0,+a[I.v]||0];n++}}
+  else if((tp==='IDF'||tp==='IDO')&&!(s in r.idx)){const u=+a[I.u];if(u>0){r.idx[s]=u;n++}}
+ }
+ return n}
+
+async function unzip(buf){
+ const v=new DataView(buf),out=[],dec=new TextDecoder();let e=buf.byteLength-22
+ while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--
+ if(e<0)throw Error('damaged zip')
+ let p=v.getUint32(e+16,true);const n=v.getUint16(e+10,true)
+ for(let i=0;i<n;i++){
+  const method=v.getUint16(p+10,true),size=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true)
+  const name=dec.decode(new Uint8Array(buf,p+46,nl));p+=46+nl+xl+cl
+  const start=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true),data=new Uint8Array(buf,start,size)
+  if(/\.csv$/i.test(name)){
+   if(method===0)out.push(dec.decode(data))
+   else if(method===8){if(!window.DecompressionStream)throw Error('this browser cannot open zips; unzip first');out.push(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}}
+  else if(/\.zip$/i.test(name)&&method===0)out.push(...await unzip(data.slice().buffer))
+ }
+ return out}
+
+async function loadFiles(list){
+ if(demo){dayRows={};for(const r of await dbAll())dayRows[r.day]=r}
+ const msgs=[];let rows=0
+ for(const f of list){
+  try{const texts=/\.zip$/i.test(f.name)?await unzip(await f.arrayBuffer()):[await f.text()]
+   for(const t of texts)rows+=parseCsv(t)}
+  catch(err){msgs.push(f.name+': '+err.message)}}
+ await dbPut(Object.values(dayRows))
+ if(demo){demo=false;BOOK='sumo.paper'}
+ rebuild();$('loadMsg').textContent=(rows?'Loaded '+rows.toLocaleString('en-IN')+' prices. ':'')+msgs.join(' · ');refresh()
+}
+
+// ---------- demo (clearly labelled simulated prices) ----------
+function makeDemo(){
+ let seed=20261213;const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648
+ const days=[],d=new Date();d.setHours(12)
+ while(days.length<180){d.setDate(d.getDate()-1);if(d.getDay()%6)days.unshift(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))}
+ const base={NIFTY:25800,BANKNIFTY:58500,SENSEX:84500},rows={}
+ for(const day of days)rows[day]={day,eq:{},idx:{}}
+ const walk=(p,vol)=>days.map(()=>{const o=p,c=o*(1+(rnd()-.48)*vol),h=Math.max(o,c)*(1+rnd()*vol/2),l=Math.min(o,c)*(1-rnd()*vol/2);p=c;return[o,h,l,c]})
+ for(const [k,v] of Object.entries(base))walk(v,.012).forEach((b,i)=>rows[days[i]].idx[k]=+b[3].toFixed(2))
+ NIFTY50.forEach((s,j)=>{let prev=0;walk(200+((j*397)%40)*95,.022).forEach((b,i)=>{rows[days[i]].eq[s]=[...b.map(x=>+x.toFixed(2)),prev,Math.round(rnd()*4e6)];prev=+b[3].toFixed(2)})})
+ return rows}
+
+// ---------- rendering ----------
+const last=a=>a&&a[a.length-1]
+function quote(sym){const a=EQ[sym]||IDX[sym];if(!a||!a.length)return null;const b=last(a),L=LIVE[sym];if(L)return{c:L,pc:b.c,chg:L-b.c,p:(L/b.c-1)*100,d:'live'};const pc=b.pc||(a.length>1?a[a.length-2].c:0);return{c:b.c,pc,chg:pc?b.c-pc:0,p:pc?(b.c/pc-1)*100:0,d:b.d}}
+let LIVE={}
+function spark(a,ink,w=96,h=38,guide=true){
+ if(!a||a.length<2)return''
+ const cl=a.slice(-60).map(b=>b.c),pc=guide?(a.length>60?a[a.length-61].c:null):null,q=quote
+ const prev=a[a.length-2].c,lv=[...cl,prev],lo=Math.min(...lv),hi=Math.max(...lv),y=v=>hi===lo?h/2:h-4-(h-8)*(v-lo)/(hi-lo)
+ const pts=cl.map((v,i)=>(2+(w-6)*i/(cl.length-1)).toFixed(1)+','+y(v).toFixed(1)).join(' ')
+ return(guide?'<line x1="0" x2="'+w+'" y1="'+y(prev)+'" y2="'+y(prev)+'" stroke="'+ink+'" stroke-opacity=".45" stroke-dasharray="2 3" stroke-width=".8"/>':'')+'<polyline points="'+pts+'" fill="none" stroke="'+ink+'" stroke-width="'+(guide?1.35:1.3)+'" stroke-linejoin="round"/>'+(guide?'<circle cx="'+(w-4)+'" cy="'+y(last(cl))+'" r="2" fill="'+ink+'"/>':'')}
+
+function renderCards(){
+ $('cards').innerHTML=IDXNAMES.map(([k,n],i)=>{const q=quote(k)
+  return'<button class="idx" data-sym="'+k+'"><small>'+n+'</small>'+(q?'<b>'+inr(q.c,0)+'</b><svg viewBox="0 0 96 38" preserveAspectRatio="none" aria-hidden="true">'+spark(IDX[k],indexInk[i])+'</svg><em>'+(q.chg>=0?'+':'')+inr(q.chg,1)+' · '+pct(q.p)+'</em>':'<b>–</b><em>Load '+(k==='SENSEX'?'BSE':'NSE')+' F&amp;O file</em>')+'</button>'}).join('')}
+
+function renderList(){
+ const term=$('q').value.trim().toUpperCase()
+ let syms
+ if(term){const all=Object.keys(EQ);syms=[...all.filter(s=>s.startsWith(term)),...all.filter(s=>!s.startsWith(term)&&s.includes(term))].slice(0,40)}
+ else syms=watch.filter(s=>EQ[s])
+ const missing=term?0:watch.length-syms.length
+ $('listNote').textContent=!DAYS.length?'No prices yet. Open Settings to load NSE files, or try the demo.':term?(syms.length?'':'No matching shares'):syms.length+' on your list'+(missing?' · '+missing+' not in the loaded files':'')+' · ☆ to add or remove'
+ $('list').innerHTML=syms.map(s=>{const q=quote(s),on=watch.includes(s),cls=q&&q.chg<0?'down':'up'
+  return'<div class="item" data-sym="'+esc(s)+'" role="button" tabindex="0"><div><b>'+esc(s)+'</b><small>'+(q?q.d:'')+'</small></div><svg viewBox="0 0 76 28" preserveAspectRatio="none" aria-hidden="true">'+spark(EQ[s],cls==='down'?'#c4532a':'#0f8a6c',76,28,false)+'</svg><div class="px"><b>'+(q?inr(q.c):'–')+'</b><small class="'+cls+'">'+(q?pct(q.p):'')+'</small></div><button class="star'+(on?' on':'')+'" data-star="'+esc(s)+'" aria-label="'+(on?'Remove from':'Add to')+' list">'+(on?'★':'☆')+'</button></div>'}).join('')
+}
+
+// ---------- chart ----------
+let cur=null,frame='D',view={start:0,count:35},bars=[],sel=-1,uid=0
+function weekly(a){const out=[];for(const b of a){const t=new Date(b.d+'T12:00:00Z'),k=new Date(t-((t.getUTCDay()+6)%7)*864e5).toISOString().slice(0,10),w=last(out)
+ if(w&&w.k===k){w.h=Math.max(w.h,b.h);w.l=Math.min(w.l,b.l);w.c=b.c;w.d=b.d}else out.push({k,d:b.d,o:b.o,h:b.h,l:b.l,c:b.c})}return out}
+function maxBars(){return Math.max(12,Math.min(bars.length,250))}
+function openChart(sym){cur=sym;sel=-1;$('chartBox').hidden=false;setBars(true);$('chartBox').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function setBars(fresh){
+ const src=EQ[cur]||IDX[cur]||[];bars=frame==='W'?weekly(src):src
+ if(fresh||view.start+view.count>=bars.length-1)view=fitWindow(bars.length,bars.length-35,35,maxBars())
+ else view=fitWindow(bars.length,view.start,view.count,maxBars())
+ const isIdx=!EQ[cur],q=quote(cur),name=(IDXNAMES.find(x=>x[0]===cur)||[0,cur])[1]
+ $('cName').textContent=name;$('cSub').textContent=(demo?'Demo · simulated prices':'NSE close')+(isIdx?' · index closes':'')
+ $('cLast').textContent=q?inr(q.c):'–';$('cChg').textContent=q?(q.chg>=0?'+':'')+inr(q.chg)+' · '+pct(q.p):'';$('cChg').className=q&&q.chg<0?'down':'up'
+ $('tradeBtns').hidden=isIdx;draw()}
+const plot=$('plot')
+function draw(){
+ if(!cur)return
+ const W=plot.clientWidth||340,H=250,R=58,L=0,T=10,B=22,pw=W-R-L
+ plot.setAttribute('viewBox','0 0 '+W+' '+H)
+ if(!bars.length){plot.innerHTML='<text x="10" y="40">No history for this name in the loaded files.</text>';$('range').textContent='';return}
+ const vis=bars.slice(view.start,view.start+view.count),line=!EQ[cur]
+ let lo=Math.min(...vis.map(b=>b.l)),hi=Math.max(...vis.map(b=>b.h));if(hi===lo){hi+=1;lo-=1}const pad=(hi-lo)*.08;lo-=pad;hi+=pad
+ const y=v=>T+(H-T-B)*(hi-v)/(hi-lo),pitch=pw/view.count,bw=Math.max(1.5,Math.min(9,pitch*.74)),cx=i=>L+(i+.5)*pitch,id='s'+(++uid)
+ let s='<defs>'+['up','down'].map((k,j)=>'<linearGradient id="'+id+k+'" x1="0" x2="1" y1="0" y2="0">'+depthStops.map(st=>'<stop offset="'+st[0]+'" stop-color="'+st[j+1]+'"/>').join('')+'</linearGradient>').join('')+'</defs>'
+ for(let k=0;k<5;k++){const v=lo+(hi-lo)*(k+.5)/5,yy=y(v);s+='<line x1="0" x2="'+pw+'" y1="'+yy+'" y2="'+yy+'" stroke="currentColor" stroke-opacity=".07"/><text x="'+(pw+6)+'" y="'+(yy+4)+'">'+inr(v,v>999?0:2)+'</text>'}
+ const step=Math.max(1,Math.ceil(view.count/5))
+ vis.forEach((b,i)=>{if(i%step===0)s+='<text x="'+cx(i)+'" y="'+(H-6)+'" text-anchor="middle">'+new Date(b.d+'T12:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short'})+'</text>'})
+ if(line){s+='<polyline fill="none" stroke="'+indexInk[Math.max(0,IDXNAMES.findIndex(x=>x[0]===cur))]+'" stroke-width="1.6" points="'+vis.map((b,i)=>cx(i)+','+y(b.c)).join(' ')+'"/>'}
+ else vis.forEach((b,i)=>{const k=b.c>=b.o?'up':'down',top=y(Math.max(b.o,b.c)),h=Math.max(1,Math.abs(y(b.o)-y(b.c)))
+  s+='<line x1="'+cx(i)+'" x2="'+cx(i)+'" y1="'+y(b.h)+'" y2="'+y(b.l)+'" stroke="'+wick[k]+'" stroke-width="1"/><rect x="'+(cx(i)-bw/2)+'" y="'+top+'" width="'+bw+'" height="'+h+'" rx="'+Math.min(2,bw/3)+'" fill="url(#'+id+k+')"/>'})
+ const tr=book().trades.filter(t=>t.sym===cur)
+ for(const t of tr){const i=vis.findIndex((b,j)=>b.d>=t.day&&(j===0?true:vis[j-1].d<t.day));if(i<0)continue
+  const xx=cx(i),yy=y(t.px),up=t.side==='B';s+='<path d="M'+(xx-5)+' '+(yy+(up?9:-9))+'L'+xx+' '+yy+'L'+(xx+5)+' '+(yy+(up?9:-9))+'Z" fill="'+(up?'#1f56c9':'#c4532a')+'"/>'}
+ const lb=last(bars),ly=y(lb.c),k=bars.length>1&&lb.c<bars[bars.length-2].c?'down':'up'
+ if(view.start+view.count>=bars.length&&ly>T&&ly<H-B)s+='<line x1="0" x2="'+pw+'" y1="'+ly+'" y2="'+ly+'" stroke="'+tag[k]+'" stroke-dasharray="3 3" stroke-width=".8"/><rect x="'+(pw+2)+'" y="'+(ly-10)+'" width="'+(R-4)+'" height="20" rx="5" fill="'+tag[k]+'"/><text x="'+(pw+6)+'" y="'+(ly+4)+'" style="fill:#fff;font-weight:600">'+inr(lb.c,lb.c>999?1:2)+'</text>'
+ if(sel>=view.start&&sel<view.start+view.count)s+='<line x1="'+cx(sel-view.start)+'" x2="'+cx(sel-view.start)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--accent)" stroke-opacity=".5"/>'
+ plot.innerHTML=s
+ const a=vis[0],z=last(vis),f=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'2-digit'})
+ $('range').textContent=f(a.d)+' – '+f(z.d)+' · '+view.count+' bars'
+ $('prev').disabled=view.start<=0;$('next').disabled=view.start+view.count>=bars.length;$('wide').textContent=view.count>=75?'35':'75'
+ const b=bars[sel];$('lens').textContent=b?f(b.d)+(line?' · Close '+inr(b.c):' · O '+inr(b.o)+'  H '+inr(b.h)+'  L '+inr(b.l)+'  C '+inr(b.c)):'Tap a candle for its prices · pinch to zoom · swipe for earlier'
+}
+bindChartGestures(plot,{read:()=>view,set:(st,n)=>{view=fitWindow(bars.length,st,n,maxBars());draw()},max:maxBars,portion:()=>{const W=plot.clientWidth||340;return(W-58)/W}})
+plot.addEventListener('click',e=>{const r=plot.getBoundingClientRect(),pw=r.width-58;if(e.clientX-r.left>pw)return;const i=view.start+Math.floor((e.clientX-r.left)/(pw/view.count));sel=sel===i?-1:i;draw()})
+$('prev').onclick=()=>{view=fitWindow(bars.length,view.start-view.count,view.count,maxBars());draw()}
+$('next').onclick=()=>{view=fitWindow(bars.length,view.start+view.count,view.count,maxBars());draw()}
+$('wide').onclick=()=>{const n=view.count>=75?35:75;view=fitWindow(bars.length,view.start+view.count-n,n,Math.max(75,maxBars()));draw()}
+$('latest').onclick=()=>{view=fitWindow(bars.length,bars.length-35,35,maxBars());sel=-1;draw()}
+$('cClose').onclick=()=>{$('chartBox').hidden=true;cur=null}
+$('frames').onclick=e=>{const f=e.target.dataset?.f;if(!f)return;frame=f;for(const b of $('frames').children)b.classList.toggle('on',b.dataset.f===f);sel=-1;setBars(true)}
+new ResizeObserver(()=>draw()).observe(plot)
+
+// ---------- paper book ----------
+function book(){const b=store.get(BOOK,null);return b&&Array.isArray(b.trades)?b:{start:1000000,trades:[]}}
+function saveBook(b){store.set(BOOK,b)}
+function positions(b){
+ const P={};let cash=b.start
+ for(const t of b.trades){const p=P[t.sym]||={q:0,avg:0,real:0},q=t.side==='B'?t.qty:-t.qty;cash-=q*t.px
+  if(p.q===0||Math.sign(p.q)===Math.sign(q)){p.avg=(p.avg*Math.abs(p.q)+t.px*Math.abs(q))/(Math.abs(p.q)+Math.abs(q));p.q+=q}
+  else{const close=Math.min(Math.abs(p.q),Math.abs(q));p.real+=close*(t.px-p.avg)*Math.sign(p.q);const rest=Math.abs(q)-close;p.q+=Math.sign(q)*close;if(rest>0){p.q=Math.sign(q)*rest;p.avg=t.px}else if(p.q===0)p.avg=0}}
+ return{P,cash}}
+function renderPaper(){
+ const b=book(),{P,cash}=positions(b);let un=0,real=0,val=0
+ const open=Object.entries(P).filter(([,p])=>p.q!==0)
+ for(const [s,p] of Object.entries(P)){real+=p.real;if(p.q){const q=quote(s),m=q?q.c:p.avg;un+=p.q*(m-p.avg);val+=p.q*m}}
+ $('bookName').textContent=demo?'Demo book':'Your book'
+ const cell=(n,v,c)=>'<div><small>'+n+'</small><b class="'+(c||'')+'">'+v+'</b></div>'
+ $('stats').innerHTML=cell('Account value',rs(cash+val))+cell('Cash',rs(cash))+cell('Open P&L',rs(un),un<0?'down':'up')+cell('Booked P&L',rs(real),real<0?'down':'up')
+ $('positions').innerHTML=open.length?open.map(([s,p])=>{const q=quote(s),m=q?q.c:p.avg,pl=p.q*(m-p.avg)
+  return'<button class="pos" data-sym="'+esc(s)+'"><b>'+esc(s)+'</b><b class="r '+(pl<0?'down':'up')+'">'+rs(pl)+'</b><small>'+(p.q>0?'Long ':'Short ')+Math.abs(p.q)+' @ '+inr(p.avg)+'</small><small class="r">Last '+inr(m)+'</small></button>'}).join(''):'<p class="note">No open positions. Open a chart and press Buy or Sell.</p>'
+ $('trades').innerHTML=b.trades.length?b.trades.slice().reverse().slice(0,60).map(t=>'<div class="pos"><b>'+(t.side==='B'?'Bought ':'Sold ')+esc(t.sym)+'</b><b class="r">'+rs(t.qty*t.px)+'</b><small>'+t.qty+' @ '+inr(t.px)+'</small><small class="r">'+esc(t.day)+'</small></div>').join(''):'<p class="note">No trades yet.</p>'
+}
+let tSide='B'
+document.querySelectorAll('#tradeBtns button').forEach(x=>x.onclick=()=>openTicket(cur,x.dataset.side))
+function openTicket(sym,side,px){cur=sym;const q=quote(sym);if(!q)return;tSide=side;const x={dataset:{side}}
+ const br=keys().broker;$('tBroker').hidden=!br;$('tBroker').textContent='Send to '+br+' to confirm'
+$('tTitle').textContent=(tSide==='B'?'Buy ':'Sell ')+cur+' · paper'
+ $('tQty').value=Math.max(1,Math.floor(25000/(px||q.c)));$('tPx').value=px||q.c;$('tGo').textContent=tSide==='B'?'Place paper buy':'Place paper sell';$('tGo').className=tSide==='B'?'buy':'sell';$('tGo').style.width='100%';tVal();$('ticket').hidden=false;$('tQty').focus()}
+$('tBroker').onclick=()=>{const qty=Math.round(+$('tQty').value),px=+$('tPx').value;if(qty>0&&px>0){handOff({sym:cur,side:tSide,qty,px});$('ticket').hidden=true}}
+function tVal(){const v=(+$('tQty').value)*(+$('tPx').value);$('tVal').textContent=v>0?'Value '+rs(v)+' · paper only, nothing is sent anywhere':'Enter a whole quantity and a price'}
+$('tQty').oninput=$('tPx').oninput=tVal
+$('tClose').onclick=()=>$('ticket').hidden=true
+$('tGo').onclick=()=>{const qty=Math.round(+$('tQty').value),px=+$('tPx').value;if(!(qty>0&&px>0))return tVal()
+ const b=book();b.trades.push({sym:cur,side:tSide,qty,px,day:quote(cur).d,at:Date.now()});saveBook(b);$('ticket').hidden=true;toast((tSide==='B'?'Bought ':'Sold ')+qty+' '+cur+' @ '+inr(px)+' (paper)');draw()}
+$('copyBook').onclick=async()=>{const t=JSON.stringify(book());$('bookText').hidden=false;$('bookText').value=t;try{await navigator.clipboard.writeText(t);toast('Book copied')}catch{toast('Select the text below and copy it')}}
+$('restoreBook').onclick=()=>{const box=$('bookText');if(box.hidden){box.hidden=false;box.value='';box.placeholder='Paste a copied book, then press Restore again';box.focus();return}
+ try{const b=JSON.parse(box.value);if(!Array.isArray(b.trades))throw 0;saveBook({start:+b.start||1000000,trades:b.trades.filter(t=>t&&t.sym&&t.qty>0&&t.px>0&&(t.side==='B'||t.side==='S'))});box.hidden=true;renderPaper();toast('Book restored')}catch{toast('That is not a Sumo book')}}
+let resetArmed=0
+$('resetBook').onclick=()=>{if(Date.now()-resetArmed>4000){resetArmed=Date.now();$('resetBook').textContent='Tap again to clear';return}saveBook({start:1000000,trades:[]});$('resetBook').textContent='Start again';renderPaper();toast('New book with ₹10,00,000')}
+let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)}
+
+// ---------- Android app extras (Capacitor): native HTTP skips the browser block ----------
+const NATIVE=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?window.Capacitor:null
+async function nativeZip(url){const r=await NATIVE.Plugins.CapacitorHttp.get({url,responseType:'arraybuffer',headers:{'User-Agent':'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36',Accept:'*/*',Referer:'https://www.nseindia.com/'}})
+ if(r.status!==200)return null;const b=atob(r.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
+async function autoNse(){const days=[],d=new Date();while(days.length<30){if(d.getDay()%6)days.push(d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'));d.setDate(d.getDate()-1)}
+ if(demo){dayRows={};for(const r of await dbAll())dayRows[r.day]=r}
+ let got=0,n=0;for(const k of days){const iso=k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6);if(dayRows[iso]&&Object.keys(dayRows[iso].eq).length&&Object.keys(dayRows[iso].idx).length){n++;continue}
+  $('loadMsg').textContent='Fetching '+iso+'…'
+  for(const seg of ['cm','fo']){try{const buf=await nativeZip('https://nsearchives.nseindia.com/content/'+seg+'/BhavCopy_NSE_'+seg.toUpperCase()+'_0_0_0_'+k+'_F_0000.csv.zip');if(buf)for(const t of await unzip(buf))got+=parseCsv(t)}catch{}}
+  n++}
+ await dbPut(Object.values(dayRows));if(got){demo=false;BOOK='sumo.paper'}rebuild();refresh();$('loadMsg').textContent=got?'Loaded '+got.toLocaleString('en-IN')+' prices from NSE.':'NSE gave nothing new (holidays, or NSE refused; try again later).'}
+if(NATIVE){$('autoBox').hidden=false;$('autoNse').onclick=autoNse}
+
+// ---------- broker settings and hand-off ----------
+const SITES={'Zerodha':'https://kite.zerodha.com/','Dhan':'https://web.dhan.co/','m.Stock':'https://trade.mstock.com/','Kotak Neo':'https://neo.kotaksecurities.com/','Shoonya':'https://trade.shoonya.com/','Interactive Brokers':'https://www.interactivebrokers.co.in/portal/'}
+function keys(){return store.get('sumo.broker',{broker:''})}
+function showKeys(){const k=keys();$('broker').value=k.broker||'';$('keyBox').hidden=!k.broker;$('kClient').value=k.client||'';$('kKey').value=k.key||'';$('kToken').value=k.token||''}
+$('broker').onchange=()=>{const k=keys();k.broker=$('broker').value;store.set('sumo.broker',k);$('keyBox').hidden=!k.broker;$('kMsg').textContent=k.broker?'Without keys, '+k.broker+' still works: Sumo opens it with the order ready to confirm.':'Paper only.';startLive()}
+$('kSave').onclick=()=>{store.set('sumo.broker',{broker:$('broker').value,client:$('kClient').value.trim(),key:$('kKey').value.trim(),token:$('kToken').value.trim()});$('kMsg').textContent='Saved on this phone.';startLive()}
+$('kForget').onclick=()=>{store.set('sumo.broker',{broker:$('broker').value});showKeys();LIVE={};$('kMsg').textContent='Keys removed from this phone.';refresh()}
+async function zerodhaLtp(syms){const k=keys(),u='https://api.kite.trade/quote/ltp?'+syms.map(s=>'i=NSE:'+encodeURIComponent(s)).join('&')
+ const r=await fetch(u,{headers:{'X-Kite-Version':'3',Authorization:'token '+k.key+':'+k.token}});if(!r.ok)throw Error('Zerodha said '+r.status);const j=await r.json(),out={}
+ for(const [i,v] of Object.entries(j.data||{}))out[i.slice(4)]=v.last_price;return out}
+async function dhanLtp(){const k=keys(),r=await fetch('https://api.dhan.co/v2/marketfeed/ltp',{method:'POST',headers:{'access-token':k.token,'client-id':k.client,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({NSE_EQ:[2885]})});if(!r.ok)throw Error('Dhan said '+r.status);return r.json()}
+$('kTest').onclick=async()=>{const k=keys();$('kMsg').textContent='Asking '+k.broker+'…'
+ try{if(k.broker==='Zerodha'){const q=await zerodhaLtp(['RELIANCE']);$('kMsg').textContent='Live: RELIANCE '+inr(q.RELIANCE)+'. Watchlist prices now refresh every 5 s while Sumo is open.';startLive()}
+  else if(k.broker==='Dhan'){await dhanLtp();$('kMsg').textContent='Dhan answered with your key. Live Dhan prices on the watchlist are the next step; Zerodha works now.'}
+  else $('kMsg').textContent='Live prices with '+k.broker+' keys are not built yet (each needs its own sign-in steps). Sumo opens '+k.broker+' with the order ready.'}
+ catch(e){$('kMsg').textContent=k.broker+' did not answer this web page ('+(e.message==='Failed to fetch'?'brokers block calls from web pages':e.message)+'). '+(NATIVE?'Check the key and today\'s token.':'Your key will work in the Android app.')+' Meanwhile Sumo opens '+k.broker+' to confirm orders.'}}
+let liveTimer
+function startLive(){clearInterval(liveTimer);const k=keys();if(k.broker!=='Zerodha'||!k.key||!k.token)return
+ const tick=async()=>{try{const syms=[...new Set([...watch,...(cur&&EQ[cur]?[cur]:[])])].filter(s=>EQ[s]).slice(0,200);if(!syms.length)return;LIVE=await zerodhaLtp(syms);renderList();if(cur)setBars(false)}catch{clearInterval(liveTimer)}}
+ tick();liveTimer=setInterval(tick,5000)}
+function orderText(o){return(o.side==='B'?'BUY':'SELL')+' '+o.qty+' '+o.sym+' NSE @ '+inr(o.px)+(o.stop?' · stop '+inr(o.stop)+' · target '+inr(o.target):'')}
+async function handOff(o){const k=keys(),txt=orderText(o)
+ if(k.broker==='Zerodha'&&k.key){const f=document.createElement('form');f.method='post';f.action='https://kite.zerodha.com/connect/basket';f.target='_blank'
+  for(const [n,v] of Object.entries({api_key:k.key,data:JSON.stringify([{variety:'regular',tradingsymbol:o.sym,exchange:'NSE',transaction_type:o.side==='B'?'BUY':'SELL',order_type:'LIMIT',product:'CNC',price:o.px,quantity:o.qty}])})){const i=document.createElement('input');i.type='hidden';i.name=n;i.value=v;f.append(i)}
+  document.body.append(f);try{f.submit()}catch{}f.remove()}
+ try{await navigator.clipboard.writeText(txt)}catch{}
+ showHand(k.broker,txt)}
+function showHand(br,txt){const url=SITES[br];$('toast').innerHTML=esc(txt)+'<br>Copied. '+(url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer" style="color:#9fd0ff">Open '+esc(br)+'</a> to confirm.':'');$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,12000)}
+
+// ---------- trade calls ----------
+function makeCalls(){const out=[]
+ for(const s of watch){const a=EQ[s];if(!a||a.length<21)continue;const b=last(a),prior=a.slice(-21,-1),hi=Math.max(...prior.map(x=>x.h)),lo=Math.min(...prior.map(x=>x.l)),ten=a.slice(-11,-1)
+  if(b.c>hi){const stop=Math.min(...ten.map(x=>x.l));if(stop<b.c)out.push({sym:s,side:'B',px:b.c,stop,target:b.c+2*(b.c-stop),day:b.d})}
+  else if(b.c<lo){const stop=Math.max(...ten.map(x=>x.h));if(stop>b.c)out.push({sym:s,side:'S',px:b.c,stop,target:b.c-2*(stop-b.c),day:b.d})}}
+ return out}
+let CALLS=[]
+function renderCalls(){CALLS=makeCalls();const enough=Object.values(EQ).some(a=>a.length>=21)
+ $('callsNote').textContent=!enough?'Calls need at least 21 days of prices. Load more NSE days in Settings.':CALLS.length?CALLS.length+' call(s) on '+(CALLS[0].day)+(demo?' · demo prices':''):'No calls on the latest day for your watchlist.'
+ $('calls').innerHTML=CALLS.map((c,i)=>'<div class="call"><div class="row"><b class="'+(c.side==='B'?'up':'down')+'">'+(c.side==='B'?'Buy ':'Sell ')+esc(c.sym)+'</b><span>'+inr(c.px)+'</span></div><small class="note">Stop '+inr(c.stop)+' · Target '+inr(c.target)+' · Risk '+pct(Math.abs(c.px-c.stop)/c.px*100).replace('+','')+'</small><div class="row" style="margin-top:6px"><button class="ghost" data-call="'+i+'" data-act="chart">Chart</button><button class="ghost" data-call="'+i+'" data-act="paper">Paper</button>'+(keys().broker?'<button class="primary" data-call="'+i+'" data-act="broker">Send to '+esc(keys().broker)+'</button>':'')+'</div></div>').join('')
+ const seen=store.get('sumo.seen',[]),fresh=CALLS.filter(c=>!seen.includes(c.day+c.sym+c.side))
+ if(fresh.length&&!demo){store.set('sumo.seen',[...seen,...fresh.map(c=>c.day+c.sym+c.side)].slice(-500));notify(fresh)}}
+function notify(list){const body=list.slice(0,5).map(c=>(c.side==='B'?'Buy ':'Sell ')+c.sym+' @ '+inr(c.px)).join(', ')
+ const LN=NATIVE&&NATIVE.Plugins.LocalNotifications
+ if(LN){LN.requestPermissions().then(()=>LN.schedule({notifications:[{id:Date.now()%2147483647,title:'Sumo: '+list.length+' new call(s)',body}]})).catch(()=>toast('New calls: '+body));return}
+ try{if(window.Notification&&Notification.permission==='granted'){new Notification('Sumo: '+list.length+' new call(s)',{body,tag:'sumo-calls'});return}}catch{}
+ try{navigator.vibrate&&navigator.vibrate(200)}catch{}
+ toast('New calls: '+body)}
+$('notifyBtn').onclick=async()=>{const LN=NATIVE&&NATIVE.Plugins.LocalNotifications;if(LN){try{const r=await LN.requestPermissions();toast(r.display==='granted'?'Phone notifications on':'Notifications were not allowed')}catch{toast('Notifications unavailable')}return}
+ try{const r=await Notification.requestPermission();toast(r==='granted'?'Phone notifications on':'Notifications were not allowed; calls show inside Sumo instead')}catch{toast('This view cannot show phone notifications; open the saved Sumo file in your browser')}}
+$('calls').onclick=e=>{const b=e.target.closest('[data-call]');if(!b)return;const c=CALLS[+b.dataset.call]
+ if(b.dataset.act==='chart'){location.hash='watchlist';openChart(c.sym)}
+ else if(b.dataset.act==='paper'){location.hash='watchlist';openChart(c.sym);openTicket(c.sym,c.side,c.px)}
+ else handOff({...c,qty:Math.max(1,Math.floor(25000/c.px))})}
+
+// ---------- navigation and events ----------
+const views=['watchlist','calls','paper','wizard','settings']
+function show(v){if(!views.includes(v))v='watchlist';for(const x of views)$('v-'+x).hidden=x!==v
+ for(const b of document.querySelectorAll('nav.tabs button'))b.classList.toggle('on',b.dataset.v===v)
+ if(v==='wizard'&&!$('wizardFrame').srcdoc){const w=$('wizSrc');$('wizardFrame').srcdoc=w?new TextDecoder().decode(Uint8Array.from(atob(w.textContent.trim()),c=>c.charCodeAt(0))):'<p style="font:15px sans-serif;padding:16px">Wizard missing from this copy.</p>'}
+ if(v==='calls')renderCalls();if(v==='settings')showKeys();if(v==='paper')renderPaper();if(v==='watchlist')draw()}
+document.querySelector('nav.tabs').onclick=e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v}}
+addEventListener('hashchange',()=>show(location.hash.slice(1)))
+document.body.addEventListener('click',e=>{const st=e.target.closest('[data-star]')
+ if(st){const s=st.dataset.star;watch=watch.includes(s)?watch.filter(x=>x!==s):[...watch,s];store.set('sumo.watch',watch);renderList();return}
+ const r=e.target.closest('.idx,.item,.pos[data-sym]');if(r&&r.dataset.sym){if(location.hash!=='#watchlist'&&r.classList.contains('pos'))location.hash='watchlist';openChart(r.dataset.sym)}})
+$('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.sym)openChart(e.target.dataset.sym)})
+$('q').oninput=renderList
+$('files').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length){$('loadMsg').textContent='Reading '+f.length+' file(s)…';loadFiles(f)}}
+const drop=$('drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over')
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=[...e.dataTransfer.files];if(f.length)loadFiles(f)}
+$('clearData').onclick=async()=>{await dbClear();dayRows={};demo=false;rebuild();refresh();toast('Loaded prices cleared')}
+$('demoBtn').onclick=()=>{if(demo){init();return}dayRows=makeDemo();demo=true;BOOK='sumo.paper.demo';rebuild();refresh();location.hash='watchlist'}
+
+function refresh(){
+ const p=$('status');p.textContent=demo?'Demo':DAYS.length?'NSE close '+new Date(last(DAYS)+'T12:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'No data';p.className='pill'+(demo||!DAYS.length?'':' real')
+ $('daysInfo').textContent=demo?'Showing simulated demo prices. Load real NSE files to replace them.':DAYS.length?DAYS.length+' trading day(s), '+DAYS[0]+' to '+last(DAYS)+' · '+Object.keys(EQ).length+' shares · indices: '+(Object.keys(IDX).filter(k=>IDXNAMES.some(x=>x[0]===k)).join(', ')||'none yet'):'Nothing loaded yet.'
+ $('demoBtn').textContent=demo?'Back to my data':'Show demo'
+ renderCards();renderList();renderCalls();if(cur)setBars(false);if(!$('v-paper').hidden)renderPaper()}
+
+async function init(){
+ const saved=await dbAll();dayRows={};for(const r of saved)dayRows[r.day]=r
+ if(saved.length){demo=false;BOOK='sumo.paper'}else{dayRows=makeDemo();demo=true;BOOK='sumo.paper.demo'}
+ rebuild();refresh();show(location.hash.slice(1));startLive()}
+init()
+}
+</script>
+</body>
+</html>
